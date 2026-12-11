@@ -1,0 +1,2 @@
+environment_name      = "restoreproof-local"
+enable_nagios_preview = false

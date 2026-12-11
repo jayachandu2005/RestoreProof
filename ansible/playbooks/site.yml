@@ -1,0 +1,3 @@
+- import_playbook: environment.yml
+- import_playbook: nginx.yml
+- import_playbook: verify.yml

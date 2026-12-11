@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Recovery Report {{ recovery.id }} - RestoreProof{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <p class="eyebrow">Detailed recovery report</p>
+    <h1>{{ recovery.application_name }} Recovery #{{ recovery.id }}</h1>
+</header>
+
+<section class="panel form-panel">
+    <dl class="report-grid">
+        <dt>Application</dt><dd>{{ recovery.application_name }}</dd>
+        <dt>Application Type</dt><dd>{{ recovery.application_type }}</dd>
+        <dt>Backup ID</dt><dd>{{ recovery.backup_database_id }}</dd>
+        <dt>Archive</dt><dd><code>{{ recovery.archive_name }}</code></dd>
+        <dt>Recovery ID</dt><dd>{{ recovery.id }}</dd>
+        <dt>Recovery Directory</dt><dd><code>{{ recovery.recovery_directory }}</code></dd>
+        <dt>Backup Integrity</dt><dd>{{ recovery.backup_integrity_result or "-" }}</dd>
+        <dt>File Verification</dt><dd>{{ recovery.file_verification_result or "-" }}</dd>
+        <dt>Application Health</dt><dd>{{ recovery.application_health_result or "-" }}</dd>
+        <dt>Started</dt><dd>{{ recovery.started_at or "-" }}</dd>
+        <dt>Restoration Completed</dt><dd>{{ recovery.restoration_completed_at or "-" }}</dd>
+        <dt>Verification Completed</dt><dd>{{ recovery.verification_completed_at or "-" }}</dd>
+        <dt>Duration</dt>
+        <dd>{% if recovery.duration_seconds is not none %}{{ "%.3f"|format(recovery.duration_seconds) }} seconds{% else %}-{% endif %}</dd>
+        <dt>Final Status</dt><dd><span class="status {{ recovery.status|lower }}">{{ recovery.status }}</span></dd>
+        <dt>Failure Details</dt><dd>{{ recovery.failure_details or "None" }}</dd>
+    </dl>
+</section>
+
+<div class="form-actions">
+    <a class="btn btn-outline-secondary" href="{{ url_for('recoveries.index') }}">Back to Recovery History</a>
+</div>
+{% endblock %}

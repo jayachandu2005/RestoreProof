@@ -1,0 +1,59 @@
+
+- name: Configure the RestoreProof sample Nginx application
+  hosts: restoreproof
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Create sample web application directory
+      ansible.builtin.file:
+        path: "{{ restoreproof_nginx_root }}"
+        state: directory
+
+    - name: Install sample index page
+      ansible.builtin.copy:
+        dest: "{{ restoreproof_nginx_root }}/index.html"
+        mode: "0644"
+        content: |
+          <!doctype html>
+          <html>
+            <head><title>RestoreProof Sample</title></head>
+            <body><h1>RestoreProof Nginx recovery test</h1></body>
+          </html>
+
+    - name: Install sample Nginx server configuration
+      ansible.builtin.copy:
+        dest: "/etc/nginx/sites-available/restoreproof-ansible"
+        mode: "0644"
+        content: |
+          server {
+              listen {{ restoreproof_nginx_port }};
+              listen [::]:{{ restoreproof_nginx_port }};
+              server_name _;
+              root {{ restoreproof_nginx_root }};
+              index index.html;
+
+              location /health {
+                  default_type text/plain;
+                  return 200 "RestoreProof healthy\n";
+              }
+
+              location / {
+                  try_files $uri $uri/ =404;
+              }
+          }
+      notify: Reload Nginx
+
+    - name: Enable RestoreProof Ansible Nginx site
+      ansible.builtin.file:
+        src: "/etc/nginx/sites-available/restoreproof-ansible"
+        dest: "/etc/nginx/sites-enabled/restoreproof-ansible"
+        state: link
+      when: not ansible_check_mode  
+      notify: Reload Nginx
+
+  handlers:
+    - name: Reload Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

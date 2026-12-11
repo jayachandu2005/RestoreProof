@@ -1,0 +1,16 @@
+- name: Verify RestoreProof Linux services
+  hosts: restoreproof
+  become: false
+  gather_facts: true
+
+  tasks:
+    - name: Check Nginx health endpoint
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ restoreproof_nginx_port }}/health"
+        status_code: 200
+        return_content: true
+      register: restoreproof_health
+
+    - name: Report health response
+      ansible.builtin.debug:
+        msg: "RestoreProof health status={{ restoreproof_health.status }}"

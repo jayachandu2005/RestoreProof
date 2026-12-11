@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Backup Management - RestoreProof{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <p class="eyebrow">Backup operations</p>
+    <h1>Backup Management</h1>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-list">
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<section class="panel backup-actions">
+    <h2>Create Backup</h2>
+    {% if applications %}
+    <div class="backup-buttons">
+        {% for application in applications %}
+        <form action="{{ url_for('backups.create', application_id=application.id) }}" method="post"
+              onsubmit="return confirm('Create this backup?');">
+            <button class="btn btn-primary" type="submit">Backup {{ application.name }}</button>
+        </form>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">Register an application before creating a backup.</p>
+    {% endif %}
+</section>
+
+<section class="panel backup-history">
+    <h2>Backup History</h2>
+    {% if backups %}
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Application</th>
+                    <th>Archive</th>
+                    <th>Status</th>
+                    <th>Size</th>
+                    <th>Checksum</th>
+                    <th>Integrity</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for backup in backups %}
+                <tr>
+                    <td>{{ backup.id }}</td>
+                    <td>{{ backup.application_name }}</td>
+                    <td><code>{{ backup.archive_name }}</code></td>
+                    <td><span class="status {{ backup.status|lower }}">{{ backup.status }}</span></td>
+                    <td>{% if backup.size_bytes %}{{ "%.2f"|format(backup.size_bytes / 1048576) }} MiB{% else %}-{% endif %}</td>
+                    <td>
+                        {% if backup.sha256 %}
+                        <code class="checksum">{{ backup.sha256[:16] }}...</code>
+                        {% else %}-{% endif %}
+                    </td>
+                    <td>
+                        {% if backup.integrity_status %}
+                        <span class="status {{ backup.integrity_status|lower }}">{{ backup.integrity_status }}</span>
+                        {% else %}-{% endif %}
+                    </td>
+                    <td>{{ backup.created_at }}</td>
+                    <td>
+                        {% if backup.status == "SUCCESS" %}
+                        <a class="btn btn-sm btn-outline-primary"
+                           href="{{ url_for('backups.download', backup_id=backup.id) }}">Download</a>
+                        <form class="inline-form"
+                              action="{{ url_for('backups.verify', backup_id=backup.id) }}"
+                              method="post">
+                            <button class="btn btn-sm btn-outline-success" type="submit">Verify</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% if backup.error_message %}
+                <tr>
+                    <td colspan="9" class="backup-error">{{ backup.error_message }}</td>
+                </tr>
+                {% endif %}
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-state">No backups have been created.</p>
+    {% endif %}
+</section>
+{% endblock %}

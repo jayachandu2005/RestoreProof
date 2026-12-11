@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Applications - RestoreProof{% endblock %}
+
+{% block content %}
+<header class="page-header page-header-actions">
+    <div>
+        <p class="eyebrow">Application inventory</p>
+        <h1>Registered Applications</h1>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('applications.create') }}">Register Application</a>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-list">
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<section class="panel">
+    {% if applications %}
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Source Directory</th>
+                    <th>Health URL</th>
+                    <th>Backups</th>
+                    <th>Recoveries</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for application in applications %}
+                <tr>
+                    <td><strong>{{ application.name }}</strong></td>
+                    <td>{{ application.application_type }}</td>
+                    <td><code>{{ application.source_directory }}</code></td>
+                    <td>{{ application.health_url or "-" }}</td>
+                    <td>{{ application.backup_count }}</td>
+                    <td>{{ application.recovery_count }}</td>
+                    <td>
+                        <a class="btn btn-sm btn-outline-primary"
+                           href="{{ url_for('applications.edit', application_id=application.id) }}">Edit</a>
+                        <form class="inline-form"
+                              action="{{ url_for('applications.delete', application_id=application.id) }}"
+                              method="post"
+                              onsubmit="return confirm('Delete this application record?');">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-state">No applications have been registered.</p>
+    {% endif %}
+</section>
+{% endblock %}

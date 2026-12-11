@@ -1,0 +1,5 @@
+restoreproof_project_root: /mnt/d/RESTOREPROOF
+restoreproof_backup_root: /mnt/d/RESTOREPROOF/backups
+restoreproof_recovery_root: /mnt/d/RESTOREPROOF/recovery
+restoreproof_nginx_root: /mnt/d/RESTOREPROOF/sample-nginx
+restoreproof_nginx_port: 8081

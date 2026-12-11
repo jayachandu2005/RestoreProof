@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}{{ heading }} - RestoreProof{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <p class="eyebrow">Application management</p>
+    <h1>{{ heading }}</h1>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-list">
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<section class="panel form-panel">
+    <form method="post" action="{{ action }}">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="name">Application Name</label>
+                <input class="form-control" id="name" name="name" maxlength="100" required
+                       value="{{ application.name if application else '' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="application_type">Application Type</label>
+                <select class="form-select" id="application_type" name="application_type" required>
+                    <option value="">Select a type</option>
+                    {% for type in application_types %}
+                    <option value="{{ type }}"
+                            {% if application and application.application_type == type %}selected{% endif %}>
+                        {{ type|capitalize }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="source_directory">Source Directory</label>
+                <input class="form-control" id="source_directory" name="source_directory" required
+                       placeholder="D:\Applications\Example"
+                       value="{{ application.source_directory if application else '' }}">
+                <div class="form-text">Use an existing absolute directory. It is never used as a recovery target.</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="service_name">Service Name</label>
+                <input class="form-control" id="service_name" name="service_name"
+                       value="{{ application.service_name if application and application.service_name else '' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="health_url">Health URL</label>
+                <input class="form-control" id="health_url" name="health_url" type="url"
+                       placeholder="http://127.0.0.1:8080/health"
+                       value="{{ application.health_url if application and application.health_url else '' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="expected_health_status">Expected HTTP Status</label>
+                <input class="form-control" id="expected_health_status"
+                       name="expected_health_status" type="number" min="100" max="599"
+                       value="{{ application.expected_health_status if application else 200 }}">
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="required_files">Required Files</label>
+                <textarea class="form-control" id="required_files" name="required_files" rows="4"
+                          placeholder="index.html&#10;config/app.conf">{{ application.required_files if application and application.required_files else '' }}</textarea>
+                <div class="form-text">Enter one file path per line or separate with commas.</div>
+            </div>
+        </div>
+        <div class="form-actions">
+            <a class="btn btn-outline-secondary" href="{{ url_for('applications.index') }}">Cancel</a>
+            <button class="btn btn-primary" type="submit">Save Application</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

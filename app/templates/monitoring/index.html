@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Monitoring - RestoreProof{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <p class="eyebrow">Nagios integration</p>
+    <h1>Monitoring</h1>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-list">
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<section class="metrics-grid" aria-label="Monitoring summary">
+    <article class="metric-card"><span>Total Checks</span><strong>{{ summary.total }}</strong></article>
+    <article class="metric-card success"><span>Healthy</span><strong>{{ summary.healthy }}</strong></article>
+    <article class="metric-card"><span>Warning</span><strong>{{ summary.warning }}</strong></article>
+    <article class="metric-card danger"><span>Critical / Down</span><strong>{{ summary.critical }}</strong></article>
+</section>
+
+<section class="panel backup-actions">
+    <h2>Import Nagios Status</h2>
+    <p class="form-text">Import an absolute CSV status export. This page does not fabricate monitoring results.</p>
+    <form method="post" action="{{ url_for('monitoring.import_status') }}" class="monitor-import-form">
+        <input class="form-control" name="status_file" required
+               placeholder="D:\Nagios\export\restoreproof-status.csv">
+        <button class="btn btn-primary" type="submit">Import Status</button>
+    </form>
+</section>
+
+<section class="panel backup-history">
+    <h2>Service Status</h2>
+    {% if statuses %}
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Host</th><th>Service / Check</th><th>Status</th><th>Details</th><th>Checked</th></tr>
+            </thead>
+            <tbody>
+            {% for row in statuses %}
+                <tr>
+                    <td>{{ row.host_name }}</td>
+                    <td>{{ row.service_name or row.check_name }}</td>
+                    <td><span class="status {{ row.status|lower }}">{{ row.status }}</span></td>
+                    <td>{{ row.details or "-" }}</td>
+                    <td>{{ row.checked_at or "-" }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-state">No monitoring results have been imported. Monitoring status is currently unavailable.</p>
+    {% endif %}
+</section>
+{% endblock %}

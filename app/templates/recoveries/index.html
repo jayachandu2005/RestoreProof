@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Recovery Testing - RestoreProof{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <p class="eyebrow">Isolated recovery operations</p>
+    <h1>Recovery Testing</h1>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-list">
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<section class="panel backup-actions">
+    <h2>Start Recovery Test</h2>
+    {% if eligible_backups %}
+    <div class="backup-buttons">
+        {% for backup in eligible_backups %}
+        <form action="{{ url_for('recoveries.create', backup_id=backup.id) }}" method="post"
+              onsubmit="return confirm('Restore this backup into an isolated directory?');">
+            <button class="btn btn-primary" type="submit">
+                Test {{ backup.application_name }} - {{ backup.archive_name }}
+            </button>
+        </form>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">No successful backups are available for recovery testing.</p>
+    {% endif %}
+</section>
+
+<section class="panel backup-history">
+    <h2>Recovery History</h2>
+    {% if recoveries %}
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Application</th>
+                    <th>Backup</th>
+                    <th>Integrity</th>
+                    <th>Files</th>
+                    <th>Health</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th>Report</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for recovery in recoveries %}
+                <tr>
+                    <td>{{ recovery.id }}</td>
+                    <td>{{ recovery.application_name }}</td>
+                    <td>{{ recovery.archive_name }}</td>
+                    <td>{{ recovery.backup_integrity_result or "-" }}</td>
+                    <td>{{ recovery.file_verification_result or "-" }}</td>
+                    <td>{{ recovery.application_health_result or "-" }}</td>
+                    <td>{% if recovery.duration_seconds is not none %}{{ "%.3f"|format(recovery.duration_seconds) }} s{% else %}-{% endif %}</td>
+                    <td><span class="status {{ recovery.status|lower }}">{{ recovery.status }}</span></td>
+                    <td><a class="btn btn-sm btn-outline-secondary"
+                           href="{{ url_for('recoveries.report', recovery_id=recovery.id) }}">View</a></td>
+                </tr>
+                {% if recovery.failure_details %}
+                <tr>
+                    <td colspan="9" class="backup-error">{{ recovery.failure_details }}</td>
+                </tr>
+                {% endif %}
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-state">No recovery tests have been recorded.</p>
+    {% endif %}
+</section>
+{% endblock %}

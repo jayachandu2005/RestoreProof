@@ -1,0 +1,47 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+instance/
+logs/*.log
+.env
+backups/*
+recovery/*
+!backups/.gitkeep
+!recovery/.gitkeep
+
+
+# Terraform generated files
+terraform/.terraform/
+terraform/terraform.tfstate
+terraform/terraform.tfstate.*
+terraform/generated/
+terraform/crash.log
+terraform/crash.*.log
+
+# Live Nagios export and configuration backups
+nagios/restoreproof-status.csv
+nagios/backup-before-live-config/
+
+# Generated audit workflow data
+audit-workflow/restoreproof.db
+audit-workflow/recovery/
+audit-workflow/*.tar.gz
+
+# Local databases and generated archives
+*.db
+*.sqlite
+*.sqlite3
+*.tar.gz
+*.dump
+*.log
+
+# Environment and secret files
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local logs
+logs/*
+!logs/.gitkeep
